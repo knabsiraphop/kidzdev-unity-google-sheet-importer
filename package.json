@@ -1,0 +1,17 @@
+{
+  "name": "com.kidzdev.unity.google-sheet-importer",
+  "version": "1.0.0",
+  "displayName": "KidzDev Unity Google Sheet Importer",
+  "description": "Editor tool for importing data from Google Sheets into Unity. Fetches rows via the Sheets API v4, maps columns to C# fields via reflection, and writes JSON files into the project.",
+  "unity": "6000.0",
+  "author": {
+    "name": "KidzDev"
+  },
+  "samples": [
+    {
+      "displayName": "Demo",
+      "description": "Example data class and setup instructions for your first import.",
+      "path": "Samples~/Demo"
+    }
+  ]
+}
