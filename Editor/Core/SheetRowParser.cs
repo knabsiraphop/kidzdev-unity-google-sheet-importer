@@ -65,12 +65,33 @@ namespace KidzDev.Unity.GoogleSheetImporter.Editor
             var ft = field.FieldType;
 
             if      (ft == typeof(string))   field.SetValue(instance, cell);
-            else if (ft == typeof(int))      { int.TryParse(cell, out var v); field.SetValue(instance, v); }
-            else if (ft == typeof(float))    { float.TryParse(cell, NumberStyles.Float, CultureInfo.InvariantCulture, out var v); field.SetValue(instance, v); }
-            else if (ft == typeof(bool))     field.SetValue(instance, cell.Equals("true", StringComparison.OrdinalIgnoreCase) || cell == "1");
+            else if (ft == typeof(int))      field.SetValue(instance, ParseInt(cell));
+            else if (ft == typeof(float))    field.SetValue(instance, ParseFloat(cell));
+            else if (ft == typeof(bool))     field.SetValue(instance, ParseBool(cell));
             else if (ft == typeof(string[])) field.SetValue(instance, SplitArray(cell));
             else if (ft == typeof(int[]))    field.SetValue(instance, ParseIntArray(cell));
             else Debug.LogWarning($"[GoogleSheetImporter] Unsupported field type '{ft.Name}' on '{field.Name}' — skipped.");
+        }
+
+        static int ParseInt(string cell)
+        {
+            int.TryParse(cell?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var v);
+            return v;
+        }
+
+        static float ParseFloat(string cell)
+        {
+            float.TryParse(cell?.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v);
+            return v;
+        }
+
+        static bool ParseBool(string cell)
+        {
+            var v = cell?.Trim();
+            if (string.IsNullOrEmpty(v)) return false;
+            return v.Equals("true", StringComparison.OrdinalIgnoreCase)
+                || v.Equals("yes", StringComparison.OrdinalIgnoreCase)
+                || v == "1";
         }
 
         static string[] SplitArray(string cell)
@@ -79,7 +100,10 @@ namespace KidzDev.Unity.GoogleSheetImporter.Editor
             var raw = cell.Trim();
             if (raw.Length >= 2 && raw[0] == '[' && raw[^1] == ']')
                 raw = raw[1..^1];
-            return raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var parts = raw.Split(',', StringSplitOptions.RemoveEmptyEntries);
+            for (var i = 0; i < parts.Length; i++)
+                parts[i] = parts[i].Trim();
+            return parts;
         }
 
         static int[] ParseIntArray(string cell)
